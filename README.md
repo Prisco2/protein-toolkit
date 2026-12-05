@@ -32,7 +32,7 @@ Biopython to 0.001°, and surface areas match Biopython's Shrake–Rupley to wit
 - **Surface:** Shrake–Rupley SASA per atom and per residue, relative accessibility.
 - **Comparison:** BLOSUM62 sequence alignment (Needleman–Wunsch with affine gaps), Kabsch
   superposition, RMSD, iterative core RMSD, TM-score, NMR ensemble fluctuation (RMSF).
-- **Interactive app** (Streamlit + Plotly + 3Dmol.js): 3D viewer, Ramachandran plot, contact
+- **Interactive app** (Streamlit + Plotly + 3Dmol.js, dark "lab" theme): 3D studio, Ramachandran plot, contact
   map, surface analysis and structure comparison, with CSV/PDB downloads.
 - **Command line:** `protkit info | dssp | table | compare`.
 - **Walkthrough notebook** that explains each idea step by step.

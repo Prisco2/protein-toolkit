@@ -16,7 +16,15 @@ from pathlib import Path
 
 import numpy as np
 
-from .colors import DIVERGING, SEQUENTIAL_BLUE, SS_COLORS, chain_colors, ramp
+from .colors import (
+    DIVERGING,
+    SEQUENTIAL_BLUE,
+    SEQUENTIAL_DARK,
+    SS_COLORS,
+    SS_COLORS_DARK,
+    chain_colors,
+    ramp,
+)
 from .io import to_pdb_string
 from .secondary import assign_dssp, ss_segments
 from .structure import THREE_TO_ONE, Structure
@@ -61,8 +69,15 @@ def ss_records(structure: Structure, ss: str | None = None) -> str:
     return "\n".join(lines)
 
 
-def residue_colors(structure: Structure, scheme: str = "ss", ss: str | None = None) -> dict:
-    """``{"chain:resseq": "#rrggbb"}`` for every amino-acid residue."""
+def residue_colors(
+    structure: Structure, scheme: str = "ss", ss: str | None = None, dark: bool = False
+) -> dict:
+    """``{"chain:resseq": "#rrggbb"}`` for every amino-acid residue.
+
+    ``dark=True`` uses colour steps that stay readable on a dark background.
+    """
+    ss_pal = SS_COLORS_DARK if dark else SS_COLORS
+    seq_pal = SEQUENTIAL_DARK if dark else SEQUENTIAL_BLUE
     from .analysis import KYTE_DOOLITTLE
     from .backbone import extract_backbone
 
@@ -70,18 +85,18 @@ def residue_colors(structure: Structure, scheme: str = "ss", ss: str | None = No
     keys = [f"{c}:{r}" for c, r in zip(bb.chain, bb.resseq)]
     if scheme == "ss":
         ss = ss if ss is not None else assign_dssp(bb)
-        cols = [SS_COLORS[c] for c in ss]
+        cols = [ss_pal[c] for c in ss]
     elif scheme == "chain":
-        cmap = chain_colors(bb.chain)
+        cmap = chain_colors(bb.chain, dark)
         cols = [cmap[c] for c in bb.chain]
     elif scheme == "position":
         cols = []
         for ch in dict.fromkeys(bb.chain):
             n = int(np.sum(bb.chain == ch))
-            cols += ramp(np.arange(n), SEQUENTIAL_BLUE)
+            cols += ramp(np.arange(n), seq_pal)
     elif scheme == "bfactor":
         ca = structure.ca()
-        cols = ramp(ca.bfactor, SEQUENTIAL_BLUE) if len(ca) == len(bb) else ["#b5b5b5"] * len(bb)
+        cols = ramp(ca.bfactor, seq_pal) if len(ca) == len(bb) else ["#b5b5b5"] * len(bb)
     elif scheme == "hydrophobicity":
         kd = [KYTE_DOOLITTLE.get(THREE_TO_ONE.get(r, "X"), np.nan) for r in bb.resname]
         cols = ramp(kd, DIVERGING, -4.5, 4.5)
@@ -103,13 +118,15 @@ def view_html(
     width: int | str = "100%",
     height: int = 480,
     background: str = "#ffffff",
+    dark: bool = False,
     script_src: str = THREEDMOL_URL,
     inline_script: str | None = None,
 ) -> str:
     """Return an HTML snippet with an interactive 3Dmol.js view.
 
     Several structures (e.g. a superposition) can be shown together; ``fixed_colors`` then
-    gives one flat colour per structure. ``highlight`` is a list of ``"chain:resseq"`` keys
+    gives one flat colour per structure. ``dark=True`` picks colours for a dark
+    ``background``. ``highlight`` is a list of ``"chain:resseq"`` keys
     drawn as sticks. ``style`` is "cartoon", "stick", "sphere" or "line".
     """
     models = [structures] if isinstance(structures, Structure) else list(structures)
@@ -120,7 +137,7 @@ def view_html(
             s = s.subset(~s.is_water())
         ss = assign_dssp(s)
         pdb = ss_records(s, ss) + "\n" + to_pdb_string(s)
-        cols = {"*": fixed_colors[k]} if fixed_colors else residue_colors(s, color, ss)
+        cols = {"*": fixed_colors[k]} if fixed_colors else residue_colors(s, color, ss, dark)
         payload.append({"pdb": pdb, "colors": cols})
     js_style = {
         "cartoon": "{cartoon: {colorfunc: cf, thickness: 0.4}}",

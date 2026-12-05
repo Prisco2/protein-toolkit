@@ -43,5 +43,11 @@ def test_streamlit_app_runs():
     st_testing = pytest.importorskip("streamlit.testing.v1")
     at = st_testing.AppTest.from_file(str(APP), default_timeout=120).run()
     assert not at.exception, at.exception
-    at.sidebar.selectbox[0].set_value("2EQQ").run()
+    at.selectbox(key="main_example").set_value("2EQQ").run()
     assert not at.exception, at.exception
+    for view in ["3D studio", "Backbone", "Contacts", "Surface", "Compare"]:
+        at.button_group(key="view").set_value(view).run()
+        assert not at.exception, (view, at.exception)
+    at.button_group(key="compare_mode").set_value("Another structure").run()
+    assert not at.exception, at.exception
+    assert any(m.startswith("<div") for m in [x.value for x in at.markdown])

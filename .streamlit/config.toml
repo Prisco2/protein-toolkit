@@ -1,6 +1,14 @@
 [theme]
-base = "light"
-primaryColor = "#2a6fdb"
+base = "dark"
+primaryColor = "#2dd4bf"
+backgroundColor = "#0b1220"
+secondaryBackgroundColor = "#111a2c"
+textColor = "#e2e8f0"
+borderColor = "#22304b"
+baseRadius = "0.7rem"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFont = "Space Grotesk:https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap"
+codeFont = "JetBrains Mono:https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap"
 
 [browser]
 gatherUsageStats = false

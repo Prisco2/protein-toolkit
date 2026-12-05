@@ -20,6 +20,23 @@ SS_COLORS = {
     "-": "#b5b5b5",  # coil
 }
 
+# The same hues stepped for dark backgrounds (used by the app's dark theme).
+CATEGORICAL_DARK = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23",
+                    "#9887ef", "#eb6263"]  # fmt: skip
+SS_COLORS_DARK = {
+    "H": "#eb6263",
+    "G": "#e24d8b",
+    "I": "#9887ef",
+    "E": "#d28e05",
+    "B": "#e76624",
+    "T": "#00a888",
+    "S": "#338ced",
+    "-": "#5b6478",
+}
+# Light-to-dark ramp for dark backgrounds runs dark -> bright instead.
+SEQUENTIAL_DARK = ["#0f4a96", "#1757ac", "#2370cd", "#338ced", "#6aabf1", "#9dc8f7",
+                   "#cce3fd"]  # fmt: skip
+
 SEQUENTIAL_BLUE = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac",
                    "#0e3d7e"]  # fmt: skip
 DIVERGING = ["#1757ac", "#519ced", "#b6d5f8", "#efefef", "#f6b8b8", "#eb6263", "#b52a2b"]
@@ -49,5 +66,6 @@ def ramp(values, stops: list[str], vmin: float | None = None, vmax: float | None
     return [h if not np.isnan(x) else "#b5b5b5" for h, x in zip(hexes, v)]
 
 
-def chain_colors(chains) -> dict[str, str]:
-    return {c: CATEGORICAL[k % len(CATEGORICAL)] for k, c in enumerate(dict.fromkeys(chains))}
+def chain_colors(chains, dark: bool = False) -> dict[str, str]:
+    pal = CATEGORICAL_DARK if dark else CATEGORICAL
+    return {c: pal[k % len(pal)] for k, c in enumerate(dict.fromkeys(chains))}
